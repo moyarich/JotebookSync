@@ -1,7 +1,7 @@
-name: Release package
+name: "Release / Package Assets"
 
 run-name: >-
-  Release · ${{ inputs.package }} · ${{ inputs.version-mode }}${{ inputs.version-mode
+  Direct release · ${{ inputs.package }} · ${{ inputs.version-mode }}${{ inputs.version-mode
   == 'bump' && format(':{0}', inputs.version-bump) || inputs.version-mode == 'exact'
   && format(':{0}', inputs.exact-version) || '' }} · ${{ inputs.draft && 'draft' ||
   'published' }} · dry-run=${{ inputs.dry-run }}
@@ -30,7 +30,7 @@ on:
         default: all
         options:
           - all
-          - "packages/JotebookSync"
+          - "packages/example"
       version-mode:
         description: Resolve each package version
         type: choice

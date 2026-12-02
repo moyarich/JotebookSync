@@ -1,4 +1,4 @@
-name: Restore Release
+name: "Release Recovery / Restore"
 
 run-name: >-
   Restore release · ${{ inputs.package }} · ${{ inputs.restore-source }} · dry-run=${{
@@ -18,7 +18,7 @@ on:
         default: all
         options:
           - all
-          - packages/JotebookSync
+          - packages/example
       target-branch:
         description: Branch used to resolve the package path and changelog
         required: true

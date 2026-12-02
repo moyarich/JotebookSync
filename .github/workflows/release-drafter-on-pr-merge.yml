@@ -1,4 +1,4 @@
-name: Release approved preparation PR
+name: "Release / Drafter on PR Merge"
 
 on:
   pull_request:

@@ -1,4 +1,4 @@
-name: Reset Release
+name: "Release Recovery / Reset"
 
 run-name: >-
   Reset release · ${{ inputs.package }} · dry-run=${{ inputs.dry-run }}
@@ -17,7 +17,7 @@ on:
         default: all
         options:
           - all
-          - packages/JotebookSync
+          - packages/example
       target-branch:
         description: Release target branch
         required: true

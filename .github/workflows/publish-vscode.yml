@@ -1,4 +1,4 @@
-name: Publish VS Code extension
+name: "Publish / VS Code"
 
 run-name: >-
   VSIX · ${{ inputs.package }} · ${{ inputs.registry }} · dry-run=${{ inputs.dry-run
@@ -15,7 +15,7 @@ on:
         description: VS Code extension directory (one extension per run)
         required: true
         type: string
-        default: packages/JotebookSync
+        default: .
       registry:
         description: Extension registry
         type: choice
