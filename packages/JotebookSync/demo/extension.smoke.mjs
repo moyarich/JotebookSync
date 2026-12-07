@@ -43,11 +43,7 @@ const projectDirectory = path.dirname(testsDirectory);
 
 // Raw demo recordings are temporary developer artifacts. Final README GIFs are
 // generated separately into the repository-root media/ directory.
-const outputDirectory = path.join(
-  projectDirectory,
-  "demo",
-  "artifacts",
-);
+const outputDirectory = path.join(projectDirectory, "demo", "artifacts");
 
 const repositoryMediaDirectory = path.join(projectDirectory, "media");
 
@@ -854,11 +850,17 @@ async function runScenario({ name, scenario, config, vscodeExecutable }) {
     await rename(`${editorLayoutFile}.tmp`, editorLayoutFile);
     const deadline = Date.now() + 15_000;
     while (Date.now() < deadline) {
-      const result = await readFile(`${editorLayoutFile}.result`, "utf8").catch((error) => {
-        if (error.code !== "ENOENT") {throw error;}
-      });
+      const result = await readFile(`${editorLayoutFile}.result`, "utf8").catch(
+        (error) => {
+          if (error.code !== "ENOENT") {
+            throw error;
+          }
+        },
+      );
       if (result !== undefined) {
-        if (result) {throw new Error(result);}
+        if (result) {
+          throw new Error(result);
+        }
         return;
       }
       await pause(100);
@@ -1081,18 +1083,30 @@ async function runScenario({ name, scenario, config, vscodeExecutable }) {
 
 function resolveDemoPython(projectDirectory, modules) {
   const cachedPython = path.join(
-    projectDirectory, ".vscode-test", "demo-python",
+    projectDirectory,
+    ".vscode-test",
+    "demo-python",
     process.platform === "win32" ? "Scripts" : "bin",
     process.platform === "win32" ? "python.exe" : "python",
   );
   const configured = process.env.JOTEBOOKSYNC_PYTHON;
-  const candidates = configured ? [configured] : [cachedPython, "python", "python3"];
+  const candidates = configured
+    ? [configured]
+    : [cachedPython, "python", "python3"];
 
   for (const candidate of candidates) {
     try {
       return execFileSync(
-        candidate, ["-c", `import sys, jupytext${modules.map((module) => `, ${module}`).join("")}; print(sys.executable)`],
-        { cwd: projectDirectory, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
+        candidate,
+        [
+          "-c",
+          `import sys, jupytext${modules.map((module) => `, ${module}`).join("")}; print(sys.executable)`,
+        ],
+        {
+          cwd: projectDirectory,
+          encoding: "utf8",
+          stdio: ["ignore", "pipe", "pipe"],
+        },
       ).trim();
     } catch {
       // Try the next interpreter that can import Jupytext.
@@ -1101,7 +1115,7 @@ function resolveDemoPython(projectDirectory, modules) {
 
   throw new Error(
     `The demo needs a Python environment with these modules: ${["jupytext", ...modules].join(", ")}. ` +
-    "Install the listed dependencies in a virtual environment and set JOTEBOOKSYNC_PYTHON to its Python executable.",
+      "Install the listed dependencies in a virtual environment and set JOTEBOOKSYNC_PYTHON to its Python executable.",
   );
 }
 
@@ -1138,8 +1152,15 @@ async function runDemo(config) {
     // Compile once
     // -------------------------------------------------------------------------
 
-    const modules = [...new Set(scenarioNames.flatMap((name) => demoScenarios[name].modules ?? []))];
-    const demoConfig = { ...config, pythonPath: resolveDemoPython(config.projectDirectory, modules) };
+    const modules = [
+      ...new Set(
+        scenarioNames.flatMap((name) => demoScenarios[name].modules ?? []),
+      ),
+    ];
+    const demoConfig = {
+      ...config,
+      pythonPath: resolveDemoPython(config.projectDirectory, modules),
+    };
     await runProcess("npm", ["run", "compile"], {
       cwd: config.projectDirectory,
     });

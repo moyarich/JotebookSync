@@ -7,7 +7,10 @@ export default function createScenario({
     recordingFile: "open-paired-notebook.webm",
 
     async prepareWorkspace({ workspaceDirectory, config }) {
-      const pair = await createPairedAnalysis(workspaceDirectory, config.pythonPath);
+      const pair = await createPairedAnalysis(
+        workspaceDirectory,
+        config.pythonPath,
+      );
       return pair.pythonFile;
     },
 

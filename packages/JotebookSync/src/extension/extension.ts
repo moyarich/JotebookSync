@@ -1454,54 +1454,64 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand(
       EXTENSION_COMMANDS.setKernel,
       (uri?: vscode.Uri) =>
-        withJupytext(jupytext, uri, async (fileUri) => {
-          const kernel = await promptForRequiredInput(
-            context,
-            "Set notebook kernel",
-            "Enter a kernel name, or - to use the current environment.",
-            "-",
-          );
-          if (!kernel) {
-            return;
-          }
-          const result = await jupytextCommands.setKernel(
-            fileUri.fsPath,
-            kernel.trim(),
-            path.dirname(fileUri.fsPath),
-          );
-          showCommandResult(extensionId, "Set Kernel", result);
-        }, [JUPYTER_CLIENT_PYTHON_PACKAGE_NAME]),
+        withJupytext(
+          jupytext,
+          uri,
+          async (fileUri) => {
+            const kernel = await promptForRequiredInput(
+              context,
+              "Set notebook kernel",
+              "Enter a kernel name, or - to use the current environment.",
+              "-",
+            );
+            if (!kernel) {
+              return;
+            }
+            const result = await jupytextCommands.setKernel(
+              fileUri.fsPath,
+              kernel.trim(),
+              path.dirname(fileUri.fsPath),
+            );
+            showCommandResult(extensionId, "Set Kernel", result);
+          },
+          [JUPYTER_CLIENT_PYTHON_PACKAGE_NAME],
+        ),
     ),
 
     vscode.commands.registerCommand(
       EXTENSION_COMMANDS.execute,
       (uri?: vscode.Uri) =>
-        withJupytext(jupytext, uri, async (fileUri) => {
-          if (
-            !(await confirmExternalExecution(
-              context,
-              settings,
-              `Execute all notebook cells in ${path.basename(fileUri.fsPath)}? Notebook code can modify files or access external services.`,
-              "Execute Notebook",
-            ))
-          ) {
-            return;
-          }
-          const runPath = await vscode.window.showInputBox({
-            title: formatExtensionMessage(
-              context,
-              "Notebook working directory (optional)",
-            ),
-            prompt: "Leave empty to use the notebook's folder.",
-          });
-          const result = await jupytextCommands.execute(
-            fileUri.fsPath,
-            path.dirname(fileUri.fsPath),
-            undefined,
-            runPath?.trim() || undefined,
-          );
-          showCommandResult(extensionId, "Execute", result);
-        }, [JUPYTER_CLIENT_PYTHON_PACKAGE_NAME]),
+        withJupytext(
+          jupytext,
+          uri,
+          async (fileUri) => {
+            if (
+              !(await confirmExternalExecution(
+                context,
+                settings,
+                `Execute all notebook cells in ${path.basename(fileUri.fsPath)}? Notebook code can modify files or access external services.`,
+                "Execute Notebook",
+              ))
+            ) {
+              return;
+            }
+            const runPath = await vscode.window.showInputBox({
+              title: formatExtensionMessage(
+                context,
+                "Notebook working directory (optional)",
+              ),
+              prompt: "Leave empty to use the notebook's folder.",
+            });
+            const result = await jupytextCommands.execute(
+              fileUri.fsPath,
+              path.dirname(fileUri.fsPath),
+              undefined,
+              runPath?.trim() || undefined,
+            );
+            showCommandResult(extensionId, "Execute", result);
+          },
+          [JUPYTER_CLIENT_PYTHON_PACKAGE_NAME],
+        ),
     ),
 
     vscode.commands.registerCommand(
@@ -1678,9 +1688,10 @@ export function activate(context: vscode.ExtensionContext): void {
 
   const checkRequiredDependencies = async (): Promise<void> => {
     const resource = getActiveResource();
-    const cwd = resource?.scheme === "file"
-      ? path.dirname(resource.fsPath)
-      : getWorkspaceCwd();
+    const cwd =
+      resource?.scheme === "file"
+        ? path.dirname(resource.fsPath)
+        : getWorkspaceCwd();
     if (await jupytext.ensurePackage(JUPYTEXT_PYTHON_PACKAGE_NAME, cwd)) {
       pairedFilesTree.refresh();
       await refreshPairingContext();
@@ -1691,7 +1702,10 @@ export function activate(context: vscode.ExtensionContext): void {
     const checkSetup = () => {
       void checkRequiredDependencies().catch((error: unknown) => {
         vscode.window.showErrorMessage(
-          formatExtensionMessage(context, `Dependency check failed: ${String(error)}`),
+          formatExtensionMessage(
+            context,
+            `Dependency check failed: ${String(error)}`,
+          ),
         );
       });
     };

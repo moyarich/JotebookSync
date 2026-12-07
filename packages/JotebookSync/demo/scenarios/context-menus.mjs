@@ -12,7 +12,9 @@ export default function createContextMenuScenarios({
     page.getByRole("menuitem", { name, exact: true });
 
   async function openExplorerSubmenu(page, fileName) {
-    const file = page.locator(".explorer-folders-view").getByText(fileName, { exact: true });
+    const file = page
+      .locator(".explorer-folders-view")
+      .getByText(fileName, { exact: true });
     await file.click({ button: "right", timeout: 10_000 });
     const submenu = menuItem(page, "JotebookSync");
     await submenu.hover({ timeout: 10_000 });
@@ -26,7 +28,9 @@ export default function createContextMenuScenarios({
   }
 
   async function showPairGroup(page) {
-    const header = page.getByRole("heading", { name: "JotebookSync: Paired Files" });
+    const header = page.getByRole("heading", {
+      name: "JotebookSync: Paired Files",
+    });
     const pane = page.locator(".pane").filter({ has: header });
     const group = pane.getByRole("treeitem", { name: /analysis.*3 files/i });
     await header.waitFor({ timeout: 10_000 });
@@ -42,33 +46,50 @@ export default function createContextMenuScenarios({
       workspace,
       recordingFile: "explorer-context-menu.webm",
       async prepareWorkspace({ workspaceDirectory, config }) {
-        const pair = await createPairedAnalysis(workspaceDirectory, config.pythonPath);
-        await writeFile(path.join(workspaceDirectory, "unpaired.md"), "# Unpaired note\n");
+        const pair = await createPairedAnalysis(
+          workspaceDirectory,
+          config.pythonPath,
+        );
+        await writeFile(
+          path.join(workspaceDirectory, "unpaired.md"),
+          "# Unpaired note\n",
+        );
         await mkdir(path.join(workspaceDirectory, "reports"));
         return pair.markdownFile;
       },
       async run({ page }) {
         await showPairGroup(page);
         await openExplorerSubmenu(page, "unpaired.md");
-        await menuItem(page, "Create Notebook from Text File…").waitFor({ timeout: 10_000 });
+        await menuItem(page, "Create Notebook from Text File…").waitFor({
+          timeout: 10_000,
+        });
         await verifyMenuItemHidden(page, "Remove File from Pair…");
         await pause(1_200);
         await page.keyboard.press("Escape");
         await page.keyboard.press("Escape");
 
         await openExplorerSubmenu(page, "reports");
-        await menuItem(page, "Create Project Pairing Configuration…").waitFor({ timeout: 10_000 });
+        await menuItem(page, "Create Project Pairing Configuration…").waitFor({
+          timeout: 10_000,
+        });
         await verifyMenuItemHidden(page, "Open Paired Notebook");
         await pause(1_200);
         await page.keyboard.press("Escape");
         await page.keyboard.press("Escape");
 
         await openExplorerSubmenu(page, "analysis.md");
-        await menuItem(page, "Remove File from Pair…").waitFor({ timeout: 10_000 });
+        await menuItem(page, "Remove File from Pair…").waitFor({
+          timeout: 10_000,
+        });
         await pause(1_200);
         await menuItem(page, "Open Paired Notebook").click({ timeout: 10_000 });
-        await page.locator(".notebook-editor:visible").first().waitFor({ timeout: 15_000 });
-        await page.getByRole("tab", { name: /^analysis\.ipynb/ }).first()
+        await page
+          .locator(".notebook-editor:visible")
+          .first()
+          .waitFor({ timeout: 15_000 });
+        await page
+          .getByRole("tab", { name: /^analysis\.ipynb/ })
+          .first()
           .waitFor({ timeout: 10_000 });
         await pause(2_000);
       },
@@ -77,7 +98,10 @@ export default function createContextMenuScenarios({
       workspace,
       recordingFile: "paired-files-context-menu.webm",
       async prepareWorkspace({ workspaceDirectory, config }) {
-        const pair = await createPairedAnalysis(workspaceDirectory, config.pythonPath);
+        const pair = await createPairedAnalysis(
+          workspaceDirectory,
+          config.pythonPath,
+        );
         return pair.markdownFile;
       },
       async run({ page }) {

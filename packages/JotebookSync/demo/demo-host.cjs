@@ -20,21 +20,29 @@ async function run() {
       await access(completionFile);
       return;
     } catch (error) {
-      if (error.code !== "ENOENT") {throw error;}
+      if (error.code !== "ENOENT") {
+        throw error;
+      }
     }
 
     if (layoutFile && !layoutApplied) {
       const request = await readFile(layoutFile, "utf8").catch((error) => {
-        if (error.code !== "ENOENT") {throw error;}
+        if (error.code !== "ENOENT") {
+          throw error;
+        }
       });
       if (request !== undefined) {
         let result = "";
         try {
           const files = JSON.parse(request);
-          const columns = new Map(files.map((file, index) => [file, index + 1]));
+          const columns = new Map(
+            files.map((file, index) => [file, index + 1]),
+          );
           for (const [file, viewColumn] of columns) {
             await vscode.commands.executeCommand(
-              "vscode.open", vscode.Uri.file(file), { viewColumn },
+              "vscode.open",
+              vscode.Uri.file(file),
+              { viewColumn },
             );
           }
           for (const group of vscode.window.tabGroups.all) {

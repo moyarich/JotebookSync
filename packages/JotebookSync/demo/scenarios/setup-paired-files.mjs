@@ -87,11 +87,13 @@ export default function createScenario({
       await pause(2_500);
 
       // End on the real payoff: all three representations visible together.
-      const pythonFile = (await readdir(workspaceDirectory)).find(
-        (file) => file.endsWith(".py"),
+      const pythonFile = (await readdir(workspaceDirectory)).find((file) =>
+        file.endsWith(".py"),
       );
       if (!pythonFile) {
-        throw new Error("Pair setup did not create the selected Python format.");
+        throw new Error(
+          "Pair setup did not create the selected Python format.",
+        );
       }
       await showFilesSideBySide(["analysis.md", "analysis.ipynb", pythonFile]);
       await pause(4_000);

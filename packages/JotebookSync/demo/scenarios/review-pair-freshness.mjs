@@ -10,7 +10,10 @@ export default function createScenario({
   return {
     recordingFile: "review-pair-freshness.webm",
     async prepareWorkspace({ workspaceDirectory, config }) {
-      const pair = await createPairedAnalysis(workspaceDirectory, config.pythonPath);
+      const pair = await createPairedAnalysis(
+        workspaceDirectory,
+        config.pythonPath,
+      );
       await pause(1_100);
       await writeFile(
         pair.markdownFile,

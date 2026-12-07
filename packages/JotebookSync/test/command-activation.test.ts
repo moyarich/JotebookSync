@@ -14,7 +14,10 @@ suite("command activation", () => {
       EXTENSION_COMMANDS.refreshPairedFilesView,
     );
 
-    assert.ok(extension.isActive, "Executing a command should activate JotebookSync");
+    assert.ok(
+      extension.isActive,
+      "Executing a command should activate JotebookSync",
+    );
     const registered = new Set(await vscode.commands.getCommands(true));
     for (const command of Object.values(EXTENSION_COMMANDS)) {
       assert.ok(registered.has(command), `${command} should be registered`);

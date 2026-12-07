@@ -10,7 +10,10 @@ export default function createScenario({
     recordingFile: "inspect-and-remove-pairing.webm",
 
     async prepareWorkspace({ workspaceDirectory, config }) {
-      const pair = await createPairedAnalysis(workspaceDirectory, config.pythonPath);
+      const pair = await createPairedAnalysis(
+        workspaceDirectory,
+        config.pythonPath,
+      );
       return pair.pythonFile;
     },
 

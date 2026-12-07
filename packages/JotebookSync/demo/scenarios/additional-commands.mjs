@@ -17,31 +17,50 @@ export default function createAdditionalScenarios({
   async function createNotebook({ workspaceDirectory, config }) {
     const source = await createAnalysisMarkdown(workspaceDirectory);
     const notebook = path.join(workspaceDirectory, "analysis.ipynb");
-    await runProcess(config.pythonPath, ["-m", "jupytext", "--to", "ipynb", "-o", notebook, source]);
+    await runProcess(config.pythonPath, [
+      "-m",
+      "jupytext",
+      "--to",
+      "ipynb",
+      "-o",
+      notebook,
+      source,
+    ]);
     return notebook;
   }
 
   function fileContains(file, expectedText) {
     return ({ workspaceDirectory }) =>
-      assertFileContains({ filePath: path.join(workspaceDirectory, file), expectedText });
+      assertFileContains({
+        filePath: path.join(workspaceDirectory, file),
+        expectedText,
+      });
   }
 
   async function verifyOutput({ page }) {
     await page.locator(".output-view").first().waitFor({ timeout: 15_000 });
   }
 
-  const input = (value) => async ({ page }) => {
-    await fillVisibleQuickInput({ page, value });
-    await confirmQuickInput(page);
-  };
-  const pick = (name) => ({ page }) => chooseVisibleQuickPickItem({ page, name });
+  const input =
+    (value) =>
+    async ({ page }) => {
+      await fillVisibleQuickInput({ page, value });
+      await confirmQuickInput(page);
+    };
+  const pick =
+    (name) =>
+    ({ page }) =>
+      chooseVisibleQuickPickItem({ page, name });
 
   const commands = {
     "apply-project-pairing-configuration": {
       command: "Apply Project Pairing Configuration",
       async prepareWorkspace(context) {
         const notebook = await createNotebook(context);
-        await writeFile(path.join(context.workspaceDirectory, "jupytext.toml"), 'formats = "ipynb,py:percent"\n');
+        await writeFile(
+          path.join(context.workspaceDirectory, "jupytext.toml"),
+          'formats = "ipynb,py:percent"\n',
+        );
         return notebook;
       },
       verify: fileContains("analysis.py", "revenue"),
@@ -49,32 +68,47 @@ export default function createAdditionalScenarios({
     "remove-file-from-pair": {
       command: "Remove File from Pair",
       async prepareWorkspace({ workspaceDirectory, config }) {
-        return (await createPairedAnalysis(workspaceDirectory, config.pythonPath)).pythonFile;
+        return (
+          await createPairedAnalysis(workspaceDirectory, config.pythonPath)
+        ).pythonFile;
       },
       async verify({ workspaceDirectory }) {
         const script = path.join(workspaceDirectory, "analysis.py");
         await assertFileExists(script);
         if (/(?:^|\n)#\s+formats:/m.test(await readFile(script, "utf8"))) {
-          throw new Error("The removed Python file still contains pairing metadata.");
+          throw new Error(
+            "The removed Python file still contains pairing metadata.",
+          );
         }
-        await fileContains("analysis.ipynb", "ipynb,md:myst")({ workspaceDirectory });
+        await fileContains(
+          "analysis.ipynb",
+          "ipynb,md:myst",
+        )({ workspaceDirectory });
       },
     },
     "refresh-paired-files": {
       command: "Refresh Paired Files",
       async prepareWorkspace({ workspaceDirectory, config }) {
-        return (await createPairedAnalysis(workspaceDirectory, config.pythonPath)).markdownFile;
+        return (
+          await createPairedAnalysis(workspaceDirectory, config.pythonPath)
+        ).markdownFile;
       },
       async beforeCommand({ page }) {
-        const header = page.getByRole("heading", { name: "JotebookSync: Paired Files" });
-        const row = page.getByRole("treeitem", { name: /analysis\.ipynb/ }).last();
+        const header = page.getByRole("heading", {
+          name: "JotebookSync: Paired Files",
+        });
+        const row = page
+          .getByRole("treeitem", { name: /analysis\.ipynb/ })
+          .last();
         await header.waitFor({ timeout: 10_000 });
         if (!(await row.isVisible())) {
           await header.click();
         }
       },
       async verify({ page }) {
-        await page.getByRole("treeitem", { name: /analysis\.ipynb/ }).last()
+        await page
+          .getByRole("treeitem", { name: /analysis\.ipynb/ })
+          .last()
           .waitFor({ timeout: 15_000 });
       },
     },
@@ -90,13 +124,15 @@ export default function createAdditionalScenarios({
     },
     "test-strict-round-trip-conversion": {
       command: "Test Strict Round-Trip Conversion",
-      prepareWorkspace: ({ workspaceDirectory }) => createPlainMarkdown(workspaceDirectory),
+      prepareWorkspace: ({ workspaceDirectory }) =>
+        createPlainMarkdown(workspaceDirectory),
       steps: [pick("Enter custom --to format..."), input("py:percent")],
       verify: verifyOutput,
     },
     "refresh-available-formats": {
       command: "Refresh Available Formats",
-      prepareWorkspace: ({ workspaceDirectory }) => createAnalysisMarkdown(workspaceDirectory),
+      prepareWorkspace: ({ workspaceDirectory }) =>
+        createAnalysisMarkdown(workspaceDirectory),
       verify: verifyOutput,
     },
     "set-format-options": {
@@ -129,12 +165,15 @@ export default function createAdditionalScenarios({
     "pipe-through-external-command": {
       command: "Pipe Through External Command",
       async prepareWorkspace(context) {
-        await writeFile(path.join(context.workspaceDirectory, "transform.py"),
-          'import sys\nprint(sys.stdin.read().replace("revenue", "sales"), end="")\n');
+        await writeFile(
+          path.join(context.workspaceDirectory, "transform.py"),
+          'import sys\nprint(sys.stdin.read().replace("revenue", "sales"), end="")\n',
+        );
         return createNotebook(context);
       },
       steps: [
-        ({ page, config }) => input(`${JSON.stringify(config.pythonPath)} transform.py`)({ page }),
+        ({ page, config }) =>
+          input(`${JSON.stringify(config.pythonPath)} transform.py`)({ page }),
         input("py:percent"),
         pick("Current file only"),
       ],
@@ -143,7 +182,10 @@ export default function createAdditionalScenarios({
     "check-with-external-command": {
       command: "Check with External Command",
       steps: [
-        ({ page, config }) => input(`${JSON.stringify(config.pythonPath)} -m py_compile {}`)({ page }),
+        ({ page, config }) =>
+          input(`${JSON.stringify(config.pythonPath)} -m py_compile {}`)({
+            page,
+          }),
         input("py:percent"),
       ],
       verify: verifyOutput,
@@ -152,7 +194,8 @@ export default function createAdditionalScenarios({
       command: "Run Pre-commit Workflow",
       async prepareWorkspace(context) {
         const { notebookFile } = await createPairedAnalysis(
-          context.workspaceDirectory, context.config.pythonPath,
+          context.workspaceDirectory,
+          context.config.pythonPath,
         );
         const options = { cwd: context.workspaceDirectory };
         await runProcess("git", ["init", "--quiet"], options);
@@ -169,22 +212,27 @@ export default function createAdditionalScenarios({
     },
   };
 
-  return Object.fromEntries(Object.entries(commands).map(([name, command]) => [
-    name,
-    {
-      recordingFile: `${name}.webm`,
-      modules: command.modules ?? [],
-      prepareWorkspace: command.prepareWorkspace ?? createNotebook,
-      async run(context) {
-        await pause(1_500);
-        await command.beforeCommand?.(context);
-        await runVSCodeCommand(context.page, `JotebookSync: ${command.command}`);
-        for (const step of command.steps ?? []) {
-          await step(context);
-        }
-        await pause(4_000);
+  return Object.fromEntries(
+    Object.entries(commands).map(([name, command]) => [
+      name,
+      {
+        recordingFile: `${name}.webm`,
+        modules: command.modules ?? [],
+        prepareWorkspace: command.prepareWorkspace ?? createNotebook,
+        async run(context) {
+          await pause(1_500);
+          await command.beforeCommand?.(context);
+          await runVSCodeCommand(
+            context.page,
+            `JotebookSync: ${command.command}`,
+          );
+          for (const step of command.steps ?? []) {
+            await step(context);
+          }
+          await pause(4_000);
+        },
+        verify: command.verify,
       },
-      verify: command.verify,
-    },
-  ]));
+    ]),
+  );
 }

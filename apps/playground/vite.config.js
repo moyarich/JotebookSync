@@ -21,8 +21,12 @@ export default defineConfig({
     // MDX pages outside this app use the app’s React runtime.
     dedupe: ["react", "react-dom", "@mdx-js/react"],
     alias: {
-      "react/jsx-runtime": fileURLToPath(import.meta.resolve("react/jsx-runtime")),
-      "react/jsx-dev-runtime": fileURLToPath(import.meta.resolve("react/jsx-dev-runtime")),
+      "react/jsx-runtime": fileURLToPath(
+        import.meta.resolve("react/jsx-runtime"),
+      ),
+      "react/jsx-dev-runtime": fileURLToPath(
+        import.meta.resolve("react/jsx-dev-runtime"),
+      ),
       "@mdx-js/react": fileURLToPath(import.meta.resolve("@mdx-js/react")),
     },
   },

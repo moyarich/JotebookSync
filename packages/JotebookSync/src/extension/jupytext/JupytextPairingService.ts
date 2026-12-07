@@ -828,7 +828,12 @@ export async function withJupytext(
   }
 
   const cwd = getWorkspaceCwd(fileUri);
-  if (!(await jupytext.runtime.ensurePackages([JUPYTEXT_PYTHON_PACKAGE_NAME, ...additionalPackages], cwd))) {
+  if (
+    !(await jupytext.runtime.ensurePackages(
+      [JUPYTEXT_PYTHON_PACKAGE_NAME, ...additionalPackages],
+      cwd,
+    ))
+  ) {
     return;
   }
 

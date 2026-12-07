@@ -61,7 +61,9 @@ export class JupytextRuntime {
         ? extension.exports
         : await extension?.activate();
 
-      const activeEnv = await api?.environments?.getActiveEnvironmentPath?.(vscode.Uri.file(cwd));
+      const activeEnv = await api?.environments?.getActiveEnvironmentPath?.(
+        vscode.Uri.file(cwd),
+      );
       if (activeEnv) {
         const resolved =
           await api.environments?.resolveEnvironment?.(activeEnv);
@@ -71,7 +73,9 @@ export class JupytextRuntime {
         }
       }
 
-      const execCommand = api?.settings?.getExecutionDetails?.(vscode.Uri.file(cwd))?.execCommand;
+      const execCommand = api?.settings?.getExecutionDetails?.(
+        vscode.Uri.file(cwd),
+      )?.execCommand;
       if (Array.isArray(execCommand) && execCommand.length > 0) {
         return execCommand[0];
       }
@@ -161,7 +165,10 @@ export class JupytextRuntime {
       );
     }
 
-    if (this.jupytextArgsRequireQuarto(args) && !(await this.ensureQuarto(cwd))) {
+    if (
+      this.jupytextArgsRequireQuarto(args) &&
+      !(await this.ensureQuarto(cwd))
+    ) {
       throw new Error(
         formatExtensionMessage(
           this.context,
@@ -294,7 +301,10 @@ export class JupytextRuntime {
       .slice(0, 800);
   }
 
-  private async canRunPython(cwd: string, pythonPath: string): Promise<boolean> {
+  private async canRunPython(
+    cwd: string,
+    pythonPath: string,
+  ): Promise<boolean> {
     try {
       await this.runPython(["--version"], cwd, pythonPath);
       return true;
@@ -319,10 +329,15 @@ export class JupytextRuntime {
       await vscode.env.openExternal(
         vscode.Uri.parse("https://www.python.org/downloads/"),
       );
-      return (await vscode.window.showInformationMessage(
-        formatExtensionMessage(this.context, "After installing Python, check dependencies again."),
-        "Retry",
-      )) === "Retry";
+      return (
+        (await vscode.window.showInformationMessage(
+          formatExtensionMessage(
+            this.context,
+            "After installing Python, check dependencies again.",
+          ),
+          "Retry",
+        )) === "Retry"
+      );
     }
 
     if (choice === "Choose Python") {
@@ -339,7 +354,11 @@ export class JupytextRuntime {
     return false;
   }
 
-  private async canImportPackage(pkg: string, cwd: string, pythonPath: string): Promise<boolean> {
+  private async canImportPackage(
+    pkg: string,
+    cwd: string,
+    pythonPath: string,
+  ): Promise<boolean> {
     try {
       await this.runPython(["-c", `import ${pkg}`], cwd, pythonPath);
       return true;
@@ -348,7 +367,11 @@ export class JupytextRuntime {
     }
   }
 
-  public ensurePackage(pkg: string, cwd: string, promptToInstall = true): Promise<boolean> {
+  public ensurePackage(
+    pkg: string,
+    cwd: string,
+    promptToInstall = true,
+  ): Promise<boolean> {
     return this.ensurePackages([pkg], cwd, promptToInstall);
   }
 
@@ -359,14 +382,20 @@ export class JupytextRuntime {
   ): Promise<boolean> {
     const pythonPath = await this.getPythonPath(cwd);
     const unchecked = [...new Set(packages)].filter(
-      (pkg) => !this.availablePackages.has(JSON.stringify([pythonPath, cwd, pkg])),
+      (pkg) =>
+        !this.availablePackages.has(JSON.stringify([pythonPath, cwd, pkg])),
     );
     if (unchecked.length === 0) {
       return true;
     }
 
     // A background check must not swallow an interactive install request.
-    const cacheKey = JSON.stringify([pythonPath, cwd, promptToInstall, unchecked.sort()]);
+    const cacheKey = JSON.stringify([
+      pythonPath,
+      cwd,
+      promptToInstall,
+      unchecked.sort(),
+    ]);
     const existingCheck = this.packageChecks.get(cacheKey);
     if (existingCheck) {
       return existingCheck;
@@ -387,7 +416,7 @@ export class JupytextRuntime {
     let retryWithPython = false;
     const check = (async () => {
       if (!(await this.canRunPython(cwd, pythonPath))) {
-        retryWithPython = promptToInstall && await this.promptForPython();
+        retryWithPython = promptToInstall && (await this.promptForPython());
         return false;
       }
 
@@ -398,7 +427,10 @@ export class JupytextRuntime {
 
       const packageList = missing.join(", ");
       const install = await vscode.window.showInformationMessage(
-        formatExtensionMessage(this.context, `Missing Python packages: ${packageList}.`),
+        formatExtensionMessage(
+          this.context,
+          `Missing Python packages: ${packageList}.`,
+        ),
         { modal: true, detail: `Install into ${pythonPath}?` },
         "Install",
       );
@@ -410,24 +442,38 @@ export class JupytextRuntime {
         await vscode.window.withProgress(
           {
             location: vscode.ProgressLocation.Notification,
-            title: formatExtensionMessage(this.context, `Installing ${packageList}...`),
+            title: formatExtensionMessage(
+              this.context,
+              `Installing ${packageList}...`,
+            ),
             cancellable: false,
           },
-          () => this.runPython(["-m", "pip", "install", ...missing], cwd, pythonPath),
+          () =>
+            this.runPython(
+              ["-m", "pip", "install", ...missing],
+              cwd,
+              pythonPath,
+            ),
         );
 
         this.onEnvironmentChanged();
         const stillMissing = await findMissing(missing);
         if (stillMissing.length > 0) {
           vscode.window.showErrorMessage(
-            formatExtensionMessage(this.context, `Could not import: ${stillMissing.join(", ")}.`),
+            formatExtensionMessage(
+              this.context,
+              `Could not import: ${stillMissing.join(", ")}.`,
+            ),
           );
           return false;
         }
         return true;
       } catch (error) {
         vscode.window.showErrorMessage(
-          formatExtensionMessage(this.context, `Failed to install ${packageList}: ${String(error)}`),
+          formatExtensionMessage(
+            this.context,
+            `Failed to install ${packageList}: ${String(error)}`,
+          ),
         );
         return false;
       }

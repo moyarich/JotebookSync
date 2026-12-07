@@ -57,7 +57,9 @@ function PlaygroundShell({ page, children }) {
         .filter((item) => item.navigation === "visible")
         .sort((left, right) => {
           const order = (page) => page.file.replace(/(^|\/)page\.mdx?$/, "$1");
-          return order(left).localeCompare(order(right), "en", { numeric: true });
+          return order(left).localeCompare(order(right), "en", {
+            numeric: true,
+          });
         })
         .map((item) => ({
           path: item.path,

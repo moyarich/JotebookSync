@@ -110,7 +110,11 @@ export class JupytextCommands {
     return this.runtime.runJupytext(args, cwd);
   }
 
-  public setKernel(filePath: string, kernel: string, cwd: string): Promise<CommandResult> {
+  public setKernel(
+    filePath: string,
+    kernel: string,
+    cwd: string,
+  ): Promise<CommandResult> {
     return this.runtime.runJupytext([filePath, "--set-kernel", kernel], cwd);
   }
 

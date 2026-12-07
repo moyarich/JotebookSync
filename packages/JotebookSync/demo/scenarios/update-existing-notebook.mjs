@@ -11,7 +11,10 @@ export default function createScenario({
     recordingFile: "update-existing-notebook.webm",
 
     async prepareWorkspace({ workspaceDirectory, config }) {
-      const pair = await createPairedAnalysis(workspaceDirectory, config.pythonPath);
+      const pair = await createPairedAnalysis(
+        workspaceDirectory,
+        config.pythonPath,
+      );
       await writeFile(
         pair.markdownFile,
         `${await readFile(pair.markdownFile, "utf8")}\nUpdated from the text notebook.\n`,
